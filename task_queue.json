@@ -1,0 +1,101 @@
+{
+  "project": "Daily Planner Web App",
+  "tech_stack": {
+    "frontend": "React.js",
+    "backend": "FastAPI",
+    "database": "PostgreSQL"
+  },
+  "agents": ["Architect", "Backend", "Frontend", "QA", "DevOps"],
+  "task_queue": [
+    {
+      "id": 1,
+      "task": "Approve System Architecture",
+      "assigned_to": "Architect",
+      "description": "Review and approve folder structure, DB schema, and API contracts for tasks, auth, and reminders.",
+      "dependencies": [],
+      "status": "completed",
+      "output": "APPROVED WITH CONDITIONS. Architecture document written to ARCHITECTURE.md. Mandatory conditions: reminder_offset_minutes validation, updated_at auto-update via SQLAlchemy onupdate, 8-char password minimum, paginated response envelope for GET /api/tasks, Alembic for migrations."
+    },
+    {
+      "id": 2,
+      "task": "Implement User Authentication Backend",
+      "assigned_to": "Backend",
+      "description": "Create /api/register and /api/login endpoints with JWT. Passwords must be hashed. Write unit tests.",
+      "dependencies": [1],
+      "status": "completed",
+      "output": "Implemented User model, auth schemas, auth_service (bcrypt + JWT HS256 24h), dependencies (get_db, get_current_user), auth router (/register, /login, /profile), and 8 unit tests."
+    },
+    {
+      "id": 3,
+      "task": "Implement Task CRUD Backend",
+      "assigned_to": "Backend",
+      "description": "Create, read, update, delete tasks with fields: title, description, priority, deadline, reminder, is_deleted. Implement mark complete endpoint. Write unit tests.",
+      "dependencies": [1],
+      "status": "completed",
+      "output": "Implemented Task model, TaskCreate/TaskUpdate/TaskResponse/PaginatedTaskResponse schemas, task_service.py, tasks router (all 6 endpoints), and 13 unit tests covering CRUD, filters, sorting, soft delete, and user isolation."
+    },
+    {
+      "id": 4,
+      "task": "Implement Reminder Scheduler",
+      "assigned_to": "Backend",
+      "description": "Implement periodic reminder scheduler, update reminder_sent flag, avoid duplicate notifications.",
+      "dependencies": [3],
+      "status": "completed",
+      "output": "Implemented reminder_service.py (APScheduler BackgroundScheduler, 60s interval, coalesce=True, max_instances=1). Queries tasks where reminder_enabled=True, is_completed=False, is_deleted=False, reminder_sent=False, reminder_time<=now. Logs event and sets reminder_sent=True. Integrated into main.py lifespan."
+    },
+    {
+      "id": 5,
+      "task": "Frontend Authentication UI",
+      "assigned_to": "Frontend",
+      "description": "Implement login/register pages. Integrate with backend APIs.",
+      "dependencies": [1],
+      "status": "completed",
+      "output": "Implemented Vite+React project, package.json, AuthContext (JWT in memory+localStorage, auto-logout on 401), TaskContext stub, Axios service with interceptors, Login page, Register page (8-char validation), Navbar, ToastProvider, ProtectedRoute, App.jsx routing, and utility files."
+    },
+    {
+      "id": 6,
+      "task": "Frontend Dashboard & Task List",
+      "assigned_to": "Frontend",
+      "description": "Create dashboard task list with priorities, deadlines, completion status. Implement filters and sorting.",
+      "dependencies": [3, 5],
+      "status": "completed",
+      "output": "Implemented Dashboard page with FilterBar (all/pending/completed/today/high), sort dropdown, TaskCard (priority badges, strikethrough for completed, red border for overdue), Loader, DeleteConfirmationModal, pagination controls. All integrated with TaskContext."
+    },
+    {
+      "id": 7,
+      "task": "Frontend Create/Edit Task Modal",
+      "assigned_to": "Frontend",
+      "description": "Implement modal for creating and editing tasks. Validate fields, integrate backend, update state.",
+      "dependencies": [6],
+      "status": "completed",
+      "output": "Implemented TaskFormModal.jsx: create/edit mode, client-side field validation (title required, future deadline, reminder offset required when enabled), pre-fills for edit mode, optimistic state update via TaskContext."
+    },
+    {
+      "id": 8,
+      "task": "QA Backend Testing",
+      "assigned_to": "QA",
+      "description": "Test all backend endpoints, auth flows, task CRUD, reminder logic, edge cases, soft deletes. Report issues.",
+      "dependencies": [4],
+      "status": "completed",
+      "output": "QA Backend Testing completed. Found 13 bugs. All High and Medium bugs fixed: BUG-001 (400 for past deadline), BUG-002 (DELETE returns 200 with body), BUG-003 (403 for cross-user access), BUG-004 (is_deleted in TaskResponse), BUG-005 (default limit 50), BUG-006 (default sort created_at), BUG-007 (deadline validation on update), BUG-008 (reminder re-enable logic), BUG-009 (reminder_sent conditional reset). Also fixed UUID compatibility for SQLite tests. Created test_reminders.py (R1-R10). Added 12 new test cases. Total: 43 tests, all passing."
+    },
+    {
+      "id": 9,
+      "task": "QA Frontend Testing",
+      "assigned_to": "QA",
+      "description": "Test frontend flows: login/register, dashboard, modals, filters, sorting, task completion. Report issues.",
+      "dependencies": [7, 8],
+      "status": "completed",
+      "output": "QA Frontend Testing completed. Verdict: PASS with 2 bugs fixed, 4 low-severity notes. FE-BUG-001 (Medium): TaskContext limit hardcoded 20->50 FIXED. FE-BUG-002 (Medium): TaskContext default sort deadline->created_at FIXED. Low notes: 401 interceptor uses hard redirect (functional), missing hooks/useTasks.js and services/{auth,task}Service.js and utils/constants.js (different code organization than architecture, non-blocking). All core flows verified: login, register, dashboard, filters, sorting, task CRUD, modals, priority badges, strikethrough, red overdue border, pagination, protected routes, toast notifications, 404 page, mobile responsive."
+    },
+    {
+      "id": 10,
+      "task": "DevOps Deployment Preparation",
+      "assigned_to": "DevOps",
+      "description": "Prepare Dockerfiles, docker-compose, CI/CD pipeline, and environment variable management for staging and production.",
+      "dependencies": [9],
+      "status": "completed",
+      "output": "Created: backend/Dockerfile (Python 3.12-slim, uvicorn), frontend/Dockerfile (multi-stage: Node 20 build + nginx serve with SPA fallback), docker-compose.yml (PostgreSQL 16 with healthcheck, backend, frontend on ports 5432/8000/3000), .github/workflows/backend-ci.yml (pytest on push to backend/**), .github/workflows/frontend-ci.yml (vitest on push to frontend/**), .env.example (all env vars documented). Startup: docker compose up --build."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+pydantic[email]
+pydantic-settings
+bcrypt
+python-jose[cryptography]
+apscheduler
+alembic
+pytest
+httpx
+pytest-asyncio
+python-dotenv
